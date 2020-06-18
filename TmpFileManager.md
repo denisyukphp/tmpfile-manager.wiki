@@ -119,7 +119,7 @@ $config = (new ConfigBuilder())
 ;
 ```
 
-Garbage collector process will start before installing the instance of TmpFileManager:
+Garbage collector process will start before new the instance of TmpFileManager:
 
 ```
 $tmpFileManager = new TmpFileManager($config);
