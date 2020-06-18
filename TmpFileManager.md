@@ -1,5 +1,5 @@
 - [Default configuration](#default-configuration)
-- Removing temp files
+- [Removing temp files](#removing-temp-files)
 
 ## Default configuration
 
@@ -39,4 +39,32 @@ By default temp files will purge automatically. Unclosed resources check and gar
 | setGarbageCollectionDivisor()     | 100               | Garbage collection divisor           |
 | setGarbageCollectionLifetime()    | 3600              | Garbage collection lifetime          |
 +-----------------------------------+-------------------+--------------------------------------+
+```
+
+## Removing temp files
+
+When `setDeferredPurge()` is true temp files will purge automatically.
+
+```php
+<?php
+
+use Bulletproof\TmpFile\TmpFile;
+use Bulletproof\TmpFileManager\TmpFileManager;
+
+$tmpFileManager = new TmpFileManager();
+
+/** @var TmpFile $tmpFile */
+$tmpFile = $tmpFileManager->createTmpFile();
+```
+
+You can remove temp files by manual with `removeTmpFile()` method:
+
+```php
+$tmpFileManager->removeTmpFile($tmpFile);
+```
+
+If you need to purge all temp files by force call `purge()`:
+
+```php
+$tmpFileManager->purge();
 ```
