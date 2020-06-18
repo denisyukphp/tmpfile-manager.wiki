@@ -1,9 +1,10 @@
 - [Default configuration](#default-configuration)
 - [Removing temp files](#removing-temp-files)
+- [Usage in CLI](#usage-in-cli)
 
 ## Default configuration
 
-You can configure TmpFileManager with config builder.
+You can configure TmpFileManager with config builder. By default temp files will purge automatically. Unclosed resources check and garbage collection are off. Below is the default configuration:
 
 ```php
 <?php
@@ -24,23 +25,6 @@ $config = (new ConfigBuilder())
 
 $tmpFileManager = new TmpFileManager($config);
 ```
-
-By default temp files will purge automatically. Unclosed resources check and garbage collection are off. Below is the default configuration:
-
-```
-+-----------------------------------+-------------------+--------------------------------------+
-| Config                            | Default           | Description                          |
-+-----------------------------------+-------------------+--------------------------------------+
-| setTmpFileDirectory()             | sys_get_tmp_dir() | Temp dir to store temp files         |
-| setTmpFilePrefix()                | php               | Temp files prefix name               |
-| setDeferredPurge()                | true              | Automatically remove temp files      |
-| setUnclosedResourcesCheck()       | false             | Close opened resources on temp files |
-| setGarbageCollectionProbability() | 0                 | Garbage collection probability       |
-| setGarbageCollectionDivisor()     | 100               | Garbage collection divisor           |
-| setGarbageCollectionLifetime()    | 3600              | Garbage collection lifetime          |
-+-----------------------------------+-------------------+--------------------------------------+
-```
-
 ## Removing temp files
 
 When `setDeferredPurge()` is true temp files will purge automatically.
@@ -67,4 +51,20 @@ If you need to purge all temp files by force call `purge()`:
 
 ```php
 $tmpFileManager->purge();
+```
+## Usage in CLI
+
+In CLI use `createTmpFileContext()` method to create and handle temp files. Temp files will immediately removed after finished callback.
+
+```php
+<?php
+
+use Bulletproof\TmpFile\TmpFile;
+use Bulletproof\TmpFileManager\TmpFileManager;
+
+$tmpFileManager = new TmpFileManager();
+
+$tmpFileManager->createTmpFileContext(function (TmpFile $tmpFile) {
+    // ...
+});
 ```
