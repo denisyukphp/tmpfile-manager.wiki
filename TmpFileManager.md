@@ -1,3 +1,6 @@
+- Default configuration
+- Removing temp files
+
 ## Default configuration
 
 You can configure TmpFileManager with config builder.
@@ -6,6 +9,7 @@ You can configure TmpFileManager with config builder.
 <?php
 
 use Bulletproof\TmpFileManager\ConfigBuilder;
+use Bulletproof\TmpFileManager\TmpFileManager;
 
 $config = (new ConfigBuilder())
     ->setTmpFileDirectory(sys_get_temp_dir())
@@ -17,6 +21,8 @@ $config = (new ConfigBuilder())
     ->setGarbageCollectionLifetime(3600)
     ->build()
 ;
+
+$tmpFileManager = new TmpFileManager($config);
 ```
 
 By default temp files will purge automatically. Unclosed resources check and garbage collection are off. Below is the default configuration:
