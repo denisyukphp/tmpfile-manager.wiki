@@ -1,4 +1,4 @@
-- Default configuration
+- [Default configuration](#default-configuration)
 - Removing temp files
 
 ## Default configuration
