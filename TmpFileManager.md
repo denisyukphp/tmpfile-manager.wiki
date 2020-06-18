@@ -3,6 +3,8 @@
 - [Usage in CLI](#usage-in-cli)
 - [Check unclosed resources](#check-unclosed-resources)
 - [Garbage collection](#garbage-collection)
+- [Custom handlers](#custom-handlers)
+- [Advanced usage](#advanced-usage)
 
 ## Default configuration
 
@@ -103,7 +105,7 @@ for ($i = 0; $i < 10; $i++) {
 
 ## Garbage collection
 
-The probability is calculated by using probability/divisor, e.g. 1/100 means there is a 1% chance that the garbage collection process start. Lifetime is seconds after which temp files will be seen as garbage and potentially cleaned up. 
+The probability is calculated by using probability/divisor, e.g. 1/100 means there is a 1% chance that the garbage collection process start. *Lifetime* is seconds after which temp files will be seen as garbage and potentially cleaned up. 
 
 ```php
 <?php
@@ -121,7 +123,7 @@ $config = (new ConfigBuilder())
 
 Garbage collector process will start before new the instance of TmpFileManager:
 
-```
+```php
 $tmpFileManager = new TmpFileManager($config);
 ```
 
@@ -131,4 +133,53 @@ Also you can start garbage collection process with only handler:
 $handler = $config->getGarbageCollectionHandler();
 
 $handler($config);
+```
+
+## Custom handlers
+
+Define your handlers to get more control for manage temp files. Each handler implements yourself interface.
+
+```php
+<?php
+
+use Bulletproof\TmpFileManager\ConfigBuilder;
+use Bulletproof\TmpFileManager\DeferredPurgeHandler\DeferredPurgeHandler;
+use Bulletproof\TmpFileManager\UnclosedResourcesHandler\UnclosedResourcesHandler;
+use Bulletproof\TmpFileManager\GarbageCollectionHandler\GarbageCollectionHandler;
+
+$config = (new ConfigBuilder())
+    ->setDeferredPurgeHandler(new DeferredPurgeHandler())
+    ->setUnclosedResourcesHandler(new UnclosedResourcesHandler())
+    ->setGarbageCollectionHandler(new GarbageCollectionHandler())
+    ->build()
+;
+```
+
+## Advanced usage
+
+ Rewrite interfaces and set your dependencies.
+
+```php
+<?php
+
+use Bulletproof\TmpFileManager\Config;
+use Bulletproof\TmpFileManager\ConfigBuilder;
+use Bulletproof\TmpFileManager\ConfigInterface;
+use Bulletproof\TmpFileManager\Container;
+use Bulletproof\TmpFileManager\ContainerInterface;
+use Bulletproof\TmpFileManager\TmpFileHandler;
+use Bulletproof\TmpFileManager\TmpFileHandlerInterface;
+use Bulletproof\TmpFileManager\TmpFileManager;
+use Symfony\Component\Filesystem\Filesystem;
+
+/** @var ConfigInterface $config */
+$config = new Config(new ConfigBuilder());
+
+/** @var ContainerInterface $container */
+$container = new Container();
+
+/** @var TmpFileHandlerInterface $tmpFileHandler */
+$tmpFileHandler = new TmpFileHandler(new Filesystem());
+
+$tmpFileManager = new TmpFileManager($config, $container, $tmpFileHandler);
 ```
