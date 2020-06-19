@@ -127,32 +127,20 @@ $handler($config);
 
 ## Custom handlers
 
-Define your handlers to get more control for manage temp files. Each handler implements yourself interface.
+Define your handlers to get more control for manage temp files.
 
 ```php
 <?php
 
 use Bulletproof\TmpFileManager\ConfigBuilder;
 use Bulletproof\TmpFileManager\DeferredPurgeHandler\DeferredPurgeHandler;
-use Bulletproof\TmpFileManager\DeferredPurgeHandler\DeferredPurgeHandlerInterface;
 use Bulletproof\TmpFileManager\UnclosedResourcesHandler\UnclosedResourcesHandler;
-use Bulletproof\TmpFileManager\UnclosedResourcesHandler\UnclosedResourcesHandlerInterface;
 use Bulletproof\TmpFileManager\GarbageCollectionHandler\GarbageCollectionHandler;
-use Bulletproof\TmpFileManager\GarbageCollectionHandler\GarbageCollectionHandlerInterface;
-
-/** @var DeferredPurgeHandlerInterface $deferredPurgeHandler */
-$deferredPurgeHandler = new DeferredPurgeHandler();
-
-/** @var UnclosedResourcesHandlerInterface $unclosedResourcesHandler */
-$unclosedResourcesHandler = new UnclosedResourcesHandler();
-
-/** @var GarbageCollectionHandlerInterface $garbageCollectionHandler */
-$garbageCollectionHandler = new GarbageCollectionHandler();
 
 $config = (new ConfigBuilder())
-    ->setDeferredPurgeHandler($deferredPurgeHandler)
-    ->setUnclosedResourcesHandler($unclosedResourcesHandler)
-    ->setGarbageCollectionHandler($garbageCollectionHandler)
+    ->setDeferredPurgeHandler(new DeferredPurgeHandler())
+    ->setUnclosedResourcesHandler(new UnclosedResourcesHandler())
+    ->setGarbageCollectionHandler(new GarbageCollectionHandler())
     ->build()
 ;
 ```
