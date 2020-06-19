@@ -1,20 +1,18 @@
 - [Default configuration](#default-configuration)
 - [Removing temp files](#removing-temp-files)
-- [Usage in CLI](#usage-in-cli)
 - [Check unclosed resources](#check-unclosed-resources)
 - [Garbage collection](#garbage-collection)
 - [Custom handlers](#custom-handlers)
-- [Advanced usage](#advanced-usage)
 
 ## Default configuration
 
-You can configure TmpFileManager with config builder. By default temp files will purge automatically. Unclosed resources check and garbage collection are off. Below is the default configuration:
+Configure TmpFileManager with config builder. By default temp files will purge automatically. Unclosed resources check and garbage collection are off. Below is the default configuration:
 
 ```php
 <?php
 
-use Bulletproof\TmpFileManager\TmpFileManager;
 use Bulletproof\TmpFileManager\ConfigBuilder;
+use Bulletproof\TmpFileManager\TmpFileManager;
 
 $config = (new ConfigBuilder())
     ->setTmpFileDirectory(sys_get_temp_dir())
@@ -31,7 +29,7 @@ $tmpFileManager = new TmpFileManager($config);
 ```
 ## Removing temp files
 
-When `setDeferredPurge()` is true temp files will purge automatically.
+By default created temp files will purge automatically when PHP finished.
 
 ```php
 <?php
@@ -45,7 +43,7 @@ $tmpFileManager = new TmpFileManager();
 $tmpFile = $tmpFileManager->createTmpFile();
 ```
 
-You can remove temp files by manual with `removeTmpFile()` method:
+You can remove temp files by manual with `removeTmpFile()`:
 
 ```php
 $tmpFileManager->removeTmpFile($tmpFile);
@@ -56,18 +54,10 @@ If you need to purge all temp files by force call `purge()`:
 ```php
 $tmpFileManager->purge();
 ```
-## Usage in CLI
 
-In CLI use `createTmpFileContext()` method to create and handle temp files. Temp files will immediately removed after finished callback.
+In console commands use `createTmpFileContext()` method to create and handle temp files. Temp files will immediately removed after finished callback:
 
 ```php
-<?php
-
-use Bulletproof\TmpFile\TmpFile;
-use Bulletproof\TmpFileManager\TmpFileManager;
-
-$tmpFileManager = new TmpFileManager();
-
 $tmpFileManager->createTmpFileContext(function (TmpFile $tmpFile) {
     // ...
 });
@@ -144,42 +134,25 @@ Define your handlers to get more control for manage temp files. Each handler imp
 
 use Bulletproof\TmpFileManager\ConfigBuilder;
 use Bulletproof\TmpFileManager\DeferredPurgeHandler\DeferredPurgeHandler;
+use Bulletproof\TmpFileManager\DeferredPurgeHandler\DeferredPurgeHandlerInterface;
 use Bulletproof\TmpFileManager\UnclosedResourcesHandler\UnclosedResourcesHandler;
+use Bulletproof\TmpFileManager\UnclosedResourcesHandler\UnclosedResourcesHandlerInterface;
 use Bulletproof\TmpFileManager\GarbageCollectionHandler\GarbageCollectionHandler;
+use Bulletproof\TmpFileManager\GarbageCollectionHandler\GarbageCollectionHandlerInterface;
+
+/** @var DeferredPurgeHandlerInterface $deferredPurgeHandler */
+$deferredPurgeHandler = new DeferredPurgeHandler();
+
+/** @var UnclosedResourcesHandlerInterface $unclosedResourcesHandler */
+$unclosedResourcesHandler = new UnclosedResourcesHandler();
+
+/** @var GarbageCollectionHandlerInterface $garbageCollectionHandler */
+$garbageCollectionHandler = new GarbageCollectionHandler();
 
 $config = (new ConfigBuilder())
-    ->setDeferredPurgeHandler(new DeferredPurgeHandler())
-    ->setUnclosedResourcesHandler(new UnclosedResourcesHandler())
-    ->setGarbageCollectionHandler(new GarbageCollectionHandler())
+    ->setDeferredPurgeHandler($deferredPurgeHandler)
+    ->setUnclosedResourcesHandler($unclosedResourcesHandler)
+    ->setGarbageCollectionHandler($garbageCollectionHandler)
     ->build()
 ;
-```
-
-## Advanced usage
-
- Rewrite interfaces and set your dependencies.
-
-```php
-<?php
-
-use Bulletproof\TmpFileManager\Config;
-use Bulletproof\TmpFileManager\ConfigBuilder;
-use Bulletproof\TmpFileManager\ConfigInterface;
-use Bulletproof\TmpFileManager\Container;
-use Bulletproof\TmpFileManager\ContainerInterface;
-use Bulletproof\TmpFileManager\TmpFileHandler;
-use Bulletproof\TmpFileManager\TmpFileHandlerInterface;
-use Bulletproof\TmpFileManager\TmpFileManager;
-use Symfony\Component\Filesystem\Filesystem;
-
-/** @var ConfigInterface $config */
-$config = new Config(new ConfigBuilder());
-
-/** @var ContainerInterface $container */
-$container = new Container();
-
-/** @var TmpFileHandlerInterface $tmpFileHandler */
-$tmpFileHandler = new TmpFileHandler(new Filesystem());
-
-$tmpFileManager = new TmpFileManager($config, $container, $tmpFileHandler);
 ```
